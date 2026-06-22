@@ -146,3 +146,7 @@ Thumbs.db
 
 # 个人工作文档
 任务TODO.md
+
+# 大文件（超过 GitHub 50MB 限制）
+etf-knowledge/ETF Investing From Beginner to Master.pdf
+etf-knowledge/ETF Master Investment Strategies.pdf
