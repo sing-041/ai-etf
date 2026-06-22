@@ -143,3 +143,6 @@ Thumbs.db
 
 # Poetry
 .poetry/
+
+# 个人工作文档
+任务TODO.md
