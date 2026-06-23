@@ -185,7 +185,10 @@ async def run_lyra(
     Returns:
         最终状态 dict，额外包含 _interrupted 和 _waiting_for_input 字段
     """
+    from server.services.memory_service import get_memory_service
+
     graph = get_lyra_graph()
+    memory = get_memory_service()
 
     # 配置
     config = {
@@ -205,11 +208,15 @@ async def run_lyra(
             config=config,
         )
     else:
-        # 正常执行：创建初始状态并运行
+        # 正常执行：加载历史消息并创建初始状态
+        history = memory.load_chat_history(session_id)
+        logger.info(f"加载了 {len(history)} 条历史消息: session_id={session_id}")
+
         initial_state = create_initial_state(
             session_id=session_id,
             user_id=user_id,
             user_input=user_input,
+            history_messages=history,
         )
         result = await graph.ainvoke(initial_state, config=config)
 
@@ -240,7 +247,10 @@ async def stream_lyra(
         - "state_update": {"_interrupted": bool, "_waiting_for_input": bool}
         - "done": {} — 图执行完毕
     """
+    from server.services.memory_service import get_memory_service
+
     graph = get_lyra_graph()
+    memory = get_memory_service()
     config = {"configurable": {"thread_id": session_id}}
 
     snapshot = await graph.aget_state(config)
@@ -249,10 +259,15 @@ async def stream_lyra(
         logger.info(f"流式恢复 interrupt: session_id={session_id}, resume={user_input[:50]}...")
         input_data = Command(resume=user_input)
     else:
+        # 加载历史消息
+        history = memory.load_chat_history(session_id)
+        logger.info(f"流式加载了 {len(history)} 条历史消息: session_id={session_id}")
+
         initial_state = create_initial_state(
             session_id=session_id,
             user_id=user_id,
             user_input=user_input,
+            history_messages=history,
         )
         input_data = initial_state
 

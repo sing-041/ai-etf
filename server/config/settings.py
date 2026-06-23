@@ -59,6 +59,10 @@ class Settings:
         # === 情绪检测配置 ===
         self.EMOTION_DETECTION_ENABLED = os.getenv("EMOTION_DETECTION_ENABLED", "true").lower() == "true"
 
+        # === 对话记忆配置 ===
+        # 最大历史消息数（每次加载多少条历史消息作为上下文）
+        self.MAX_HISTORY_MESSAGES = int(os.getenv("MAX_HISTORY_MESSAGES", "20"))
+
         logging.info(f"配置加载完成: DB_PATH={self.DB_PATH}, EMBED_DIM={self.EMBED_DIM}, LOG_LEVEL={log_level_str}")
 
 

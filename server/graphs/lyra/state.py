@@ -90,7 +90,12 @@ class LyraState(TypedDict):
     interrupt_metadata: Optional[Dict[str, Any]]
 
 
-def create_initial_state(session_id: str, user_id: str, user_input: str) -> LyraState:
+def create_initial_state(
+    session_id: str,
+    user_id: str,
+    user_input: str,
+    history_messages: Optional[List] = None,
+) -> LyraState:
     """
     创建初始状态
 
@@ -98,14 +103,18 @@ def create_initial_state(session_id: str, user_id: str, user_input: str) -> Lyra
         session_id: 会话 ID
         user_id: 用户 ID
         user_input: 用户输入
+        history_messages: 历史消息列表（可选，用于上下文记忆）
 
     Returns:
         初始化的 LyraState
     """
+    # 使用传入的历史消息，或默认空列表
+    messages = history_messages if history_messages is not None else []
+
     return LyraState(
         session_id=session_id,
         user_id=user_id,
-        messages=[],
+        messages=messages,
         current_input=user_input,
         intent=None,
         intent_confidence=0.0,
