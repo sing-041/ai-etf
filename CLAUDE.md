@@ -3,7 +3,6 @@
 ## 环境
 - 项目运行在 WSL (Ubuntu 20.04)
 - 包管理用 poetry，禁止使用 pip
-- Claude Code 的 Bash 工具运行在 Git Bash 中，执行 WSL 命令需通过 `wsl -d Ubuntu-24.04 -- bash -c "..."`
 
 ## Git
 - 开发前先 `git pull` 检查远程更新

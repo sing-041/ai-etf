@@ -56,6 +56,11 @@ class Settings:
         # Supabase 项目的 JWT Secret，在 Supabase 控制台 Settings > API > JWT Secret 获取
         self.SUPABASE_JWT_SECRET = os.getenv("SUPABASE_JWT_SECRET")
 
+        if self.SUPABASE_JWT_SECRET:
+            logging.info(f"SUPABASE_JWT_SECRET 已配置，密钥前缀: {self.SUPABASE_JWT_SECRET[:10]}...")
+        else:
+            logging.warning("未配置 SUPABASE_JWT_SECRET 环境变量")
+
         # === 情绪检测配置 ===
         self.EMOTION_DETECTION_ENABLED = os.getenv("EMOTION_DETECTION_ENABLED", "true").lower() == "true"
 
