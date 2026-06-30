@@ -26,11 +26,11 @@ codegraph upgrade <version> # 锁定指定版本
 
 ## 2. 连接 AI 代理
 
-在新终端中运行：
-
 ```bash
 codegraph install
 ```
+
+> **⚠️ 注意**：该命令会弹出交互式选择界面，需要 **按空格键** 选中 "Claude Code"，然后回车确认。直接按回车不会选中任何代理。
 
 该命令会自动检测并配置以下 AI 代理的 MCP 服务器：
 
@@ -52,6 +52,32 @@ codegraph init
 ```
 
 这会在项目根目录生成 `.codegraph/` 目录，包含代码结构的索引数据。
+
+## 4. 手动配置（推荐——如自动安装失败）
+
+如果 `codegraph install` 未成功，或想确保配置正确，可以用以下方式手动注册 MCP 服务器：
+
+### 4.1 注册 MCP 服务器
+
+```bash
+claude mcp add codegraph -s user -- codegraph serve --mcp --path /absolute/path/to/your/project
+```
+
+### 4.2 验证 MCP 连接
+
+```bash
+# 检查 MCP 服务器是否连接成功（必须看到 ✔ Connected）
+claude mcp list
+
+# 查看详情
+claude mcp get codegraph
+```
+
+### 4.3 重启 Claude Code 会话
+
+**MCP 服务器只在会话启动时加载。** 配置之后必须退出并重启 Claude Code，才能生效。
+
+重启后可用 `/mcp` 命令确认 codegraph 已加载。
 
 ## 自动同步
 
@@ -76,18 +102,3 @@ codegraph uninit            # 在项目目录下执行
 可选参数：
 - `--target` — 仅从指定代理移除
 - `--yes` — 非交互模式，直接执行
-
-## 手动配置（如自动安装失败）
-
-如果 `codegraph install` 未能正确配置某个代理，可以手动添加 MCP 服务器：
-
-```bash
-claude mcp add codegraph -s user -- codegraph serve --mcp --path /absolute/path/to/your/project
-```
-
-验证配置：
-
-```bash
-claude mcp list
-claude mcp get codegraph
-```

@@ -43,6 +43,7 @@ def verify_supabase_token(token: str) -> Optional[dict]:
             token,
             secret,
             algorithms=["HS256"],
+            audience="authenticated",
             options={"verify_exp": True},  # 验证过期时间
         )
         return payload
