@@ -36,6 +36,8 @@ async def stream_with_save(question: str, chat_id: str, user_id: str):
     """
     流式调用 LLM，逐 token 输出，完成后保存 assistant 消息。
 
+    支持上下文记忆：自动加载该会话的历史消息，拼入 LLM 调用上下文。
+
     Args:
         question: 用户问题
         chat_id: 会话 ID
@@ -45,13 +47,24 @@ async def stream_with_save(question: str, chat_id: str, user_id: str):
         SSE 格式的事件字符串
     """
     from langchain_core.messages import HumanMessage
+    from server.services.memory_service import get_memory_service
 
     llm = get_llm()
     repo = get_chat_repo()
+    memory = get_memory_service()
     full_response = ""
 
     try:
-        async for chunk in llm.astream([HumanMessage(content=question)]):
+        # 加载历史消息（按时间正序），最新问题由 LLM 的当前输入承载
+        history = memory.load_chat_history(chat_id)
+        messages = list(history) + [HumanMessage(content=question)]
+        logger.info(
+            f"LLM 调用: chat_id={chat_id}, "
+            f"历史 {len(history)} 条 + 当前问题, "
+            f"共计 {len(messages)} 条消息"
+        )
+
+        async for chunk in llm.astream(messages):
             if chunk.content:
                 full_response += chunk.content
                 yield format_sse_event("token", {"content": chunk.content})
