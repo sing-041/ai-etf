@@ -89,6 +89,11 @@ class MessageInfo(BaseModel):
     created_at: Optional[str] = None
 
 
+class ChatTitleRequest(BaseModel):
+    """重命名请求"""
+    title: str = Field(..., description="新的会话标题")
+
+
 # ========== 登录端点（不需要 JWT）==========
 
 
@@ -311,6 +316,36 @@ async def get_secure_chat_messages(
             for m in messages
         ],
     }
+
+
+@router.put("/chats/{chat_id}/title")
+async def update_secure_chat_title(
+    chat_id: str,
+    req: ChatTitleRequest,
+    current_user: str = Depends(get_current_user),
+):
+    """
+    重命名会话标题（需 JWT 认证）
+
+    会验证会话是否属于当前用户。
+    """
+    repo = get_chat_repo()
+
+    # 检查会话是否存在
+    chat = repo.get_chat(chat_id)
+    if not chat:
+        raise HTTPException(status_code=404, detail="会话不存在")
+
+    # 验证会话归属：只能改自己的会话
+    if chat.get("user_id") != current_user:
+        raise HTTPException(status_code=403, detail="无权修改此会话")
+
+    success = repo.update_chat_title(chat_id, req.title)
+    if not success:
+        raise HTTPException(status_code=500, detail="重命名失败")
+
+    logger.info(f"会话已重命名: chat_id={chat_id}, title={req.title}")
+    return {"message": "标题已更新", "chat_id": chat_id, "title": req.title}
 
 
 @router.delete("/chats/{chat_id}")
